@@ -1,0 +1,9 @@
+# Hugging Face Space runtime. Gradio is installed by the Space itself
+# (README.md: sdk_version) and needs its own FastAPI/Starlette range, so the
+# web stack is left to Gradio's resolver here; the agent's own dependencies
+# are pinned exactly as in requirements.txt.
+anthropic==2.18.0
+prometheus-client==0.26.0
+python-dotenv==1.2.4
+fastapi
+uvicorn

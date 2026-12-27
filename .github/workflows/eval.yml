@@ -1,0 +1,83 @@
+# Live evaluation of the REAL model on evals/golden.jsonl (22 cases:
+# 16 numeric, 2 unanswerable, 4 security / prompt injection).
+#
+# Runs when the agent, its prompts/tools, the eval set or the data change
+# on main, and on demand (Actions -> Eval -> Run workflow). It spends real
+# money, so it is capped twice: EVAL_MAX_USD for the whole run, and
+# MAX_REQUEST_USD per question inside the agent loop.
+#
+# Gate: accuracy >= EVAL_MIN_PASS_RATE, every security case passes, no case
+# skipped. The report (JSON + Markdown) is uploaded as an artifact and
+# printed in the run summary.
+#
+# Secret: ANTHROPIC_API_KEY. Without it (forks) the job is skipped with a
+# warning - the free offline checks of the eval set run in ci.yml anyway.
+
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model id"
+        default: "claude-haiku-5-5"
+      max_usd:
+        description: "Spend cap for this run (USD)"
+        default: "0.50"
+  push:
+    branches: [main]
+    paths:
+      - "noortrade_agent/**"
+      - "evals/**"
+      - "data/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
+      EVAL_MAX_USD: ${{ inputs.max_usd || '0.50' }}
+      EVAL_MIN_PASS_RATE: "0.80"
+      MAX_REQUEST_USD: "0.05"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip without an API key
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::warning::ANTHROPIC_API_KEY secret not set - live eval skipped"
+
+      - uses: actions/setup-python@v5
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install and build the database
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          pip install -r requirements.txt
+          python scripts/build_db.py --check
+
+      - name: Run the evaluation
+        if: env.ANTHROPIC_API_KEY != ''
+        run: python -m evals.run_eval
+
+      - name: Summary
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        run: cat reports/eval/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-report
+          path: reports/eval/

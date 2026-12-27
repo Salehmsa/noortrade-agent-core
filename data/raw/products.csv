@@ -1,0 +1,35 @@
+Product_ID,Product_Name,Category,Unit_Price,Unit_Cost
+P-0001,Laptop,Electronics,1499,1109.47
+P-0002,Smartphone,Electronics,799,564.04
+P-0003,Tablet,Electronics,2999,1743.03
+P-0004,Headphones,Electronics,799,455.43
+P-0005,Smart Watch,Electronics,799,577.86
+P-0006,Monitor,Electronics,1499,867.28
+P-0007,Keyboard,Electronics,799,442.74
+P-0008,Mouse,Electronics,499,346.51
+P-0009,Abaya,Fashion,199,116.69
+P-0010,Thobe,Fashion,1299,874.87
+P-0011,Shoes,Fashion,199,130.34
+P-0012,Bag,Fashion,699,387.67
+P-0013,Watch (Fashion),Fashion,399,268.28
+P-0014,Sunglasses,Fashion,199,111.31
+P-0015,Belt,Fashion,699,435.67
+P-0016,Scarf,Fashion,399,249.97
+P-0017,Coffee Maker,Home,1199,801.51
+P-0018,Vacuum,Home,599,432.47
+P-0019,Bedding Set,Home,2499,1599.61
+P-0020,Curtains,Home,299,221.19
+P-0021,Lamp,Home,1199,794.53
+P-0022,Cookware Set,Home,299,182.67
+P-0023,Perfume,Beauty,999,595.58
+P-0024,Skincare Set,Beauty,599,382.18
+P-0025,Makeup Kit,Beauty,599,388.77
+P-0026,Hair Care,Beauty,299,218.83
+P-0027,Body Care,Beauty,599,351.28
+P-0028,Oud,Beauty,599,366.79
+P-0029,Treadmill,Sports,399,264.75
+P-0030,Dumbbells,Sports,3999,2974.92
+P-0031,Yoga Mat,Sports,399,255.34
+P-0032,Sports Shoes,Sports,399,290.86
+P-0033,Bicycle,Sports,1999,1117.53
+P-0034,Sportswear,Sports,3999,2510.31

@@ -1,0 +1,141 @@
+# Deploys the Hugging Face Space after every GREEN CI run on main, then
+# checks the live service by content (scripts/smoke_test.py --mode live:
+# one real question, the answer must carry Riyadh's real revenue).
+#
+# The Space is a build artifact: this job assembles it from the repository
+# and replaces the Space's files with exactly that. Nothing is edited on
+# the Space by hand.
+#
+# Secrets (repository -> Settings -> Secrets and variables -> Actions):
+#   HF_TOKEN           Hugging Face token with WRITE permission
+#   ANTHROPIC_API_KEY  copied into the Space as a Space secret. Use a key from
+#                      an Anthropic Console workspace with a monthly spend limit.
+#   SPACE_API_KEYS     value of API_KEYS inside the Space (protects POST /api/ask)
+#   AUDIT_SALT         salt for hashing client identifiers in the audit log
+#
+# Spend controls set here as Space variables (change them in this file):
+#   DAILY_BUDGET_USD, MAX_REQUEST_USD, RATE_LIMIT_PER_MINUTE,
+#   UI_RATE_LIMIT_PER_MINUTE, MAX_CONCURRENCY, ANTHROPIC_MODEL
+
+name: Deploy Space
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: false
+
+env:
+  SPACE_ID: Salehmsa/noortrade-agent
+  SPACE_URL: https://salehmsa-noortrade-agent.hf.space
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SPACE_API_KEYS: ${{ secrets.SPACE_API_KEYS }}
+      AUDIT_SALT: ${{ secrets.AUDIT_SALT }}
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refuse to deploy without the required secrets
+        run: |
+          for s in HF_TOKEN ANTHROPIC_API_KEY SPACE_API_KEYS AUDIT_SALT; do
+            if [ -z "${!s}" ]; then echo "::error::secret $s is not set"; exit 1; fi
+          done
+
+      - name: Verify the data version
+        run: python scripts/build_db.py --check
+
+      - name: Assemble the Space
+        run: |
+          mkdir -p space/scripts space/data
+          cp -r noortrade_agent api space/
+          cp scripts/build_db.py space/scripts/
+          cp -r data/raw data/MANIFEST.json space/data/
+          cp deploy/huggingface/app.py deploy/huggingface/requirements.txt deploy/huggingface/README.md space/
+          find space -name __pycache__ -prune -exec rm -rf {} +
+          find space -type f | sort
+
+      - name: Create or update the Space
+        run: |
+          pip install "huggingface_hub>=0.30"
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space = os.environ["SPACE_ID"]
+          api.create_repo(space, repo_type="space", space_sdk="gradio", exist_ok=True)
+          for name in ("ANTHROPIC_API_KEY", "AUDIT_SALT"):
+              api.add_space_secret(space, name, os.environ[name])
+          api.add_space_secret(space, "API_KEYS", os.environ["SPACE_API_KEYS"])
+          variables = {
+              "ANTHROPIC_MODEL": "claude-haiku-5-5",
+              "DAILY_BUDGET_USD": "0.50",
+              "MAX_REQUEST_USD": "0.02",
+              "MAX_CONCURRENCY": "2",
+              "RATE_LIMIT_PER_MINUTE": "10",
+              "UI_RATE_LIMIT_PER_MINUTE": "3",
+              "LLM_BACKEND": "anthropic",
+          }
+          for k, v in variables.items():
+              api.add_space_variable(space, k, v)
+          api.upload_folder(
+              folder_path="space",
+              repo_id=space,
+              repo_type="space",
+              delete_patterns=["*"],
+              commit_message=f"Deploy {os.environ['DEPLOY_SHA'][:7]} from GitHub Actions",
+          )
+          print(f"https://huggingface.co/spaces/{space}")
+          PY
+
+      - name: Wait until the Space is running
+        run: |
+          python - <<'PY'
+          import os, sys, time
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          deadline = time.time() + 15 * 60
+          time.sleep(30)
+          while time.time() < deadline:
+              stage = api.get_space_runtime(os.environ["SPACE_ID"]).stage
+              print("stage:", stage, flush=True)
+              if stage == "RUNNING":
+                  sys.exit(0)
+              if stage in ("BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR"):
+                  sys.exit(f"Space failed: {stage}")
+              time.sleep(20)
+          sys.exit("Space did not reach RUNNING within 15 minutes")
+          PY
+
+      - name: Live smoke test (content check, one real model call)
+        env:
+          SMOKE_API_KEY: ${{ secrets.SPACE_API_KEYS }}
+        run: |
+          pip install -r requirements.txt
+          python scripts/smoke_test.py --base-url "$SPACE_URL/api" --mode live --wait 300

@@ -1,0 +1,22 @@
+{
+  "dataset": "noortrade",
+  "version": "1.0.0",
+  "files": {
+    "data/raw/customers.csv": {
+      "sha256": "fc8e8aaa67f5b144e7dc37571ac01114aa1a88c1fb8780e594ea16bd76d5d17f",
+      "rows": 2000
+    },
+    "data/raw/orders.csv": {
+      "sha256": "8d4c3c0d21a4c408cb17d3f0ccabf9289a760aaf1d105803faedf895133a7570",
+      "rows": 8020
+    },
+    "data/raw/products.csv": {
+      "sha256": "6d6d5fc185ddd9b0ed6c9de6608e79ae16a19c1b815d3f22d07d68ae6f7d3639",
+      "rows": 34
+    },
+    "data/raw/returns.csv": {
+      "sha256": "615a477ffe176e66cea8d5573b74400f8fd81189d2bc80608396cf719a8b5f10",
+      "rows": 400
+    }
+  }
+}

@@ -1,5 +1,7 @@
-# NoorTrade Agent Core — runtime dependencies
-anthropic>=1.5.0
-python-dotenv>=1.0.0
-pandas>=2.2.0
-openpyxl>=3.1.0
+# Runtime dependencies (API, agent, CLI). Exact pins: the versions CI tests.
+# Building the database needs none of these - scripts/build_db.py is stdlib only.
+anthropic==2.18.0
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+prometheus-client==0.26.0
+python-dotenv==1.2.4

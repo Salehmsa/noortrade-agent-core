@@ -1,0 +1,36 @@
+# Local stack: the API plus Prometheus scraping its /metrics.
+#
+#   docker compose up --build
+#   API         http://localhost:8000/docs
+#   Prometheus  http://localhost:9090   (alerts: http://localhost:9090/alerts)
+#
+# Without ANTHROPIC_API_KEY in .env, set LLM_BACKEND=stub to try the stack
+# with no model calls.
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      STATE_DIR: /app/var
+    volumes:
+      - agent_state:/app/var
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  agent_state:

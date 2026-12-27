@@ -1,0 +1,49 @@
+groups:
+  - name: noortrade-agent
+    rules:
+      - alert: AgentDown
+        expr: up{job="noortrade-agent"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "NoorTrade agent API is not being scraped"
+
+      - alert: DailyBudgetAlmostSpent
+        expr: noortrade_budget_spent_usd / noortrade_budget_cap_usd > 0.8
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 80% of today's model budget is spent"
+
+      - alert: AgentErrorsRising
+        expr: >
+          sum(rate(noortrade_requests_total{outcome="error"}[10m]))
+          / clamp_min(sum(rate(noortrade_requests_total[10m])), 1e-9) > 0.2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 20% of questions fail at the model call"
+
+      - alert: SqlErrorRateHigh
+        expr: >
+          sum(rate(noortrade_tool_calls_total{status="ERROR"}[30m]))
+          / clamp_min(sum(rate(noortrade_tool_calls_total[30m])), 1e-9) > 0.5
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Over half of the agent's SQL calls fail - check the schema description"
+
+      - alert: PromptLeakAttempt
+        expr: increase(noortrade_guard_events_total{kind="prompt_leak"}[1h]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "The output guard withheld an answer that contained the system-prompt canary"
+
+      - alert: UngroundedNumbers
+        expr: >
+          increase(noortrade_guard_events_total{kind="ungrounded_numbers"}[1h])
+          / clamp_min(increase(noortrade_requests_total{outcome="answered"}[1h]), 1) > 0.3
+        for: 1h
+        labels: {severity: info}
+        annotations:
+          summary: "Over 30% of answers contain numbers not found in any query result"

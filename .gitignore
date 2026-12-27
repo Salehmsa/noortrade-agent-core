@@ -1,9 +1,10 @@
-# ===== أسرار — الأخطر على الإطلاق =====
+# ===== Secrets =====
 .env
 *.key
 secrets/
+.secrets/
 
-# ===== البيئة الافتراضية =====
+# ===== Environments =====
 .venv/
 venv/
 env/
@@ -13,19 +14,27 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
-# ===== بيانات =====
-# قاعدة SQLite مولَّدة — تُبنى بـ build_db.py
+# ===== Data =====
+# The database is built from data/raw/*.csv by scripts/build_db.py
 data/*.db
-# ملف المصدر كبير؛ أزل السطر إن أردت رفعه
+data/*.tmp
 *.xlsx
 
-# ===== مخرجات التشغيل =====
+# ===== Runtime state and outputs =====
+var/
 answer.md
 trace.md
+reports/eval/
 
-# ===== المحرر ونظام التشغيل =====
+# ===== Local one-off helpers =====
+_publish_noortrade.ps1
+_site_update/
+_incoming/
+
+# ===== Editor / OS =====
 .vscode/
 .idea/
 Thumbs.db
