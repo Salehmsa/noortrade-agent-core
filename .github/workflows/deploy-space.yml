@@ -88,7 +88,11 @@ jobs:
 
           api = HfApi(token=os.environ["HF_TOKEN"])
           space = os.environ["SPACE_ID"]
-          api.create_repo(space, repo_type="space", space_sdk="gradio", exist_ok=True)
+          # Free accounts may only create Gradio Spaces on ZeroGPU (app.py has the placeholder).
+          api.create_repo(
+              space, repo_type="space", space_sdk="gradio",
+              space_hardware="zero-a10g", exist_ok=True,
+          )
           for name in ("ANTHROPIC_API_KEY", "AUDIT_SALT"):
               api.add_space_secret(space, name, os.environ[name])
           api.add_space_secret(space, "API_KEYS", os.environ["SPACE_API_KEYS"])
