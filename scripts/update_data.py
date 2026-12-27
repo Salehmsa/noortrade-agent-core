@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     cov = json.loads(build_db.MANIFEST.read_text(encoding="utf-8"))["coverage"]
     print(f"\nDONE: {cov['orders']:,} orders, {cov['first_order']} to {cov['last_order']}.")
     print("Review 'git diff', then publish:")
-    print('  git add -A')
+    print("  git add -A")
     print('  git commit -m "Data update"')
     print("  git push")
     print("README and the portfolio page show fixed figures: update them by hand if needed.")
