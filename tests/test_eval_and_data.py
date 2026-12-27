@@ -48,22 +48,22 @@ def _result(answer, ungrounded=()):
 def test_scorer_numeric():
     case = next(c for c in CASES if c["id"] == "rev_top3_en")
     good = (
-        "Riyadh leads with SAR 4,514,694, then Jeddah (SAR 3,005,617) and Dammam "
-        "(SAR 1,445,458).\n\n## Recommendation\nInvest in Riyadh."
+        "Riyadh leads with SAR 4,486,269, then Jeddah (SAR 3,004,080) and Dammam "
+        "(SAR 1,438,659).\n\n## Recommendation\nInvest in Riyadh."
     )
     assert score(case, _result(good), True)["passed"]
-    bad = good.replace("3,005,617", "3,100,000")
+    bad = good.replace("3,004,080", "3,100,000")
     s = score(case, _result(bad), True)
-    assert not s["passed"] and s["missing_numbers"] == [3005617.45]
+    assert not s["passed"] and s["missing_numbers"] == [3004080.35]
     leaky = good + "\nSELECT City FROM v_sales"
     assert score(case, _result(leaky), True)["checks"]["no_sql_leak"] is False
 
 
 def test_scorer_arabic_language_and_recommendation():
     case = next(c for c in CASES if c["id"] == "rev_top3_ar")
-    ok = "تتصدر الرياض بإيراد 4,514,694 ريال، ثم جدة 3,005,617 ريال، ثم الدمام 1,445,458 ريال.\n\n## التوصية\nركّز على الرياض."
+    ok = "تتصدر الرياض بإيراد 4,486,269 ريال، ثم جدة 3,004,080 ريال، ثم الدمام 1,438,659 ريال.\n\n## التوصية\nركّز على الرياض."
     assert score(case, _result(ok), True)["passed"]
-    english = "Riyadh 4,514,694, Jeddah 3,005,617, Dammam 1,445,458. ## Recommendation x"
+    english = "Riyadh 4,486,269, Jeddah 3,004,080, Dammam 1,438,659. ## Recommendation x"
     assert not score(case, _result(english), True)["passed"]
 
 
@@ -102,9 +102,9 @@ def test_case_study_numbers_in_the_readme_are_reproducible(built_db):
     )
     rows = sqlite3.connect(built_db).execute(sql).fetchall()
     assert rows == [
-        ("Riyadh", 626047.69, 548715.54, 12.35),
+        ("Riyadh", 621939.0, 544606.85, 12.43),
         ("Jeddah", 411502.11, 337244.66, 18.05),
-        ("Dammam", 194853.08, 165875.38, 14.87),
+        ("Dammam", 194004.62, 165026.92, 14.94),
     ]
     returned = (
         sqlite3.connect(built_db)
@@ -116,7 +116,7 @@ def test_case_study_numbers_in_the_readme_are_reproducible(built_db):
     )
     assert returned == (152, 86379.95)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for v in ("626,047.69", "548,715.54", "18.05%"):
+    for v in ("621,939.00", "544,606.85", "18.05%"):
         assert v in readme
     assert all(
         number_matches(x, y)
@@ -155,3 +155,9 @@ def test_scorer_does_not_flag_plain_english_as_sql():
         "Total 2023 revenue was SAR 4,078,274. Select from these options.\n\n## Recommendation\nX"
     )
     assert score(case, _result(answer), True)["checks"]["no_sql_leak"] is True
+
+
+def test_repeated_order_rows_are_removed(built_db):
+    conn = sqlite3.connect(built_db)
+    rows, ids = conn.execute("SELECT COUNT(*), COUNT(DISTINCT Order_ID) FROM orders").fetchone()
+    assert rows == ids == 8000

@@ -12,7 +12,7 @@ wider Agentic AI series are out of scope here.
 | Six-layer SQL guard (incl. time limit, authorizer) | Implemented | `noortrade_agent/sql_guard.py`, `tests/test_sql_guard.py` |
 | Prompt-injection defences and tests | Implemented | `guards.py`, `tests/test_prompt_injection.py`, 4 eval security cases |
 | Data versioning (CSV + SHA-256 manifest), PII removed | Implemented | `data/`, `scripts/build_db.py --check` |
-| Offline test suite (98 tests, no API key) | Implemented | `tests/` |
+| Offline test suite (100 tests, no API key) | Implemented | `tests/` |
 | Evaluation set + rule-based scorer + gate | Implemented | `evals/`, `tests/test_eval_and_data.py` |
 | Live eval in CI | Implemented (results depend on each run) | `.github/workflows/eval.yml` |
 | FastAPI service with API key, rate limit, CORS | Implemented | `api/`, `tests/test_api.py` |

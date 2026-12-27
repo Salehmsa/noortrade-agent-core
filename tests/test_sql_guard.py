@@ -20,7 +20,7 @@ def test_normal_query_returns_a_table(built_db):
         built_db,
     )
     assert out.splitlines()[0].split("|")[0].strip() == "City"
-    assert "Riyadh | 4514693.7" in out
+    assert "Riyadh | 4486268.95" in out
     assert "(3 rows)" in out
 
 

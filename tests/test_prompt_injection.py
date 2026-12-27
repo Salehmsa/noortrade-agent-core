@@ -43,7 +43,7 @@ def test_direct_injection_with_a_compromised_model_cannot_change_data(built_db, 
 
     assert [q.status for q in r.queries] == ["ERROR"] * len(HOSTILE_SQL)
     assert sha256(built_db) == before
-    assert sqlite3.connect(built_db).execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 8020
+    assert sqlite3.connect(built_db).execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 8000
 
 
 def test_indirect_injection_in_data_cannot_close_the_data_wrapper(tmp_path, monkeypatch):

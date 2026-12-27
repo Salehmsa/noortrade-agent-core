@@ -122,13 +122,19 @@ def number_matches(value: float, target: float, abbreviated: bool = False) -> bo
     return False
 
 
+# The years the dataset covers. "from 2022 to 2024" is a description, not a measurement.
+# Only the bare form is skipped: "2,023 orders" is still checked.
+_COVERAGE_YEARS = re.compile(r"(?<![\d.,])202[234](?![\d]|[.,]\d)")
+
+
 def grounding_report(answer: str, sources: list[str], ignore_below: float = 11) -> dict:
     """Which numbers in `answer` cannot be traced to any of `sources`?
     Small integers (ranks such as "top 3", counts of items in a list) are
     ignored."""
     source_numbers = [v for s in sources for v, _ in extract_numbers(s)]
     checked, ungrounded = 0, []
-    for value, abbreviated in extract_numbers(answer):
+    text = _COVERAGE_YEARS.sub(" ", (answer or "").translate(_ARABIC_DIGITS))
+    for value, abbreviated in extract_numbers(text):
         if value < ignore_below and float(value).is_integer():
             continue
         checked += 1

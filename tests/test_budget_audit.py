@@ -67,7 +67,7 @@ def test_service_records_every_outcome_and_never_the_raw_client(monkeypatch):
             resp("tool_use", tool("SELECT COUNT(*) AS n FROM orders"), inp=1000, out=100),
             resp(
                 "end_turn",
-                text("There were 8,020 orders.\n\n## Recommendation\nKeep going."),
+                text("There were 8,000 orders.\n\n## Recommendation\nKeep going."),
                 inp=1200,
                 out=80,
             ),
@@ -75,7 +75,7 @@ def test_service_records_every_outcome_and_never_the_raw_client(monkeypatch):
     )
     s = AgentService(client=client)
     out = s.ask("How many orders?", "en", client_id="ip:10.0.0.7")
-    assert out["answer"].startswith("There were 8,020 orders")
+    assert out["answer"].startswith("There were 8,000 orders")
     assert out["grounding"]["ungrounded"] == []
 
     with pytest.raises(QuestionRejected):

@@ -164,6 +164,10 @@ def build(db_path: Path = DB_PATH) -> dict[str, int]:
                     tuple(_convert(v, t) for v, (_, t) in zip(row, columns, strict=True))
                     for row in reader
                 ]
+            if table == "orders":
+                # The raw export repeats some order rows exactly (same Order_ID, every
+                # column equal). Keep one of each, or revenue and profit are inflated.
+                rows = list(dict.fromkeys(rows))
             marks = ", ".join("?" for _ in columns)
             conn.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
             counts[table] = len(rows)

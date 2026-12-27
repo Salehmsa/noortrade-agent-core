@@ -46,7 +46,7 @@ SCHEMA_DESCRIPTION = """
   Return_Reason     TEXT     سبب الإرجاع، NULL إذا لم يُرجع
 
 ═══ الجداول الأساسية ═══
-orders     (8020) : Order_ID, Order_Date, Customer_ID, Product_ID, Quantity,
+orders     (8000) : Order_ID, Order_Date, Customer_ID, Product_ID, Quantity,
                     Unit_Price, Discount_Pct, Total_SAR, Channel, City, Payment_Method
 customers  (2000) : Customer_ID, Gender, Age, City, Signup_Date
                     (لا أسماء ولا بريد إلكتروني — البيانات الشخصية غير موجودة في القاعدة)

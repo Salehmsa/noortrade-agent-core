@@ -38,8 +38,8 @@ def test_ask_end_to_end_returns_real_numbers(client):
     r = client.post("/ask", json={"question": "Top cities by revenue?", "lang": "en"})
     assert r.status_code == 200
     body = r.json()
-    assert "Riyadh | 4514693.7" in body["answer"]
-    assert "Jeddah | 3005617.45" in body["answer"]
+    assert "Riyadh | 4486268.95" in body["answer"]
+    assert "Jeddah | 3004080.35" in body["answer"]
     assert body["queries"][0]["status"] == "OK"
     assert body["stop_reason"] == "final"
     assert body["grounding"]["ungrounded"] == []
@@ -53,7 +53,7 @@ def test_api_key_required_when_configured(client, monkeypatch):
         == 401
     )
     r = client.post("/ask", json={"question": "q"}, headers={"X-API-Key": "k2"})
-    assert r.status_code == 200 and "4514693.7" in r.json()["answer"]
+    assert r.status_code == 200 and "4486268.95" in r.json()["answer"]
 
 
 def test_rate_limit(client, monkeypatch):

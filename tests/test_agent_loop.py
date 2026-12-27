@@ -26,7 +26,7 @@ def test_self_correction_after_sql_error():
                 tool("SELECT Citty FROM v_sales", id="tu_1"),
             ),
             resp("tool_use", tool(GOOD_SQL, id="tu_2")),
-            resp("end_turn", text("Riyadh leads with SAR 4,514,694.\n\n## Recommendation\nX")),
+            resp("end_turn", text("Riyadh leads with SAR 4,486,269.\n\n## Recommendation\nX")),
         ]
     )
     r = run_agent("Top cities by revenue?", "en", client=client)

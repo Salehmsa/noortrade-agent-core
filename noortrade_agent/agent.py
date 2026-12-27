@@ -41,7 +41,7 @@ def detect_lang(text: str) -> str:
 LANG_RULES = {
     "ar": """أجب بالعربية الفصحى حصراً، بلغة أعمال واضحة لا بلغة تقنية.
 أنهِ الإجابة بقسم بعنوان "## التوصية" يحتوي إجراءً عملياً واحداً محدداً.
-اكتب الأرقام بفواصل الآلاف: 4,514,694 ريال — لا 4514693.7.
+اكتب الأرقام بفواصل الآلاف: 4,486,269 ريال — لا 4486268.95.
 أسماء المدن والفئات في البيانات إنجليزية؛ ترجمها في إجابتك
 (Riyadh=الرياض, Jeddah=جدة, Dammam=الدمام, Khobar=الخبر, Mecca=مكة,
  Medina=المدينة, Tabuk=تبوك, Abha=أبها, Electronics=إلكترونيات,
@@ -49,7 +49,7 @@ LANG_RULES = {
  App=التطبيق, Online=المتجر الإلكتروني, Store=الفرع).""",
     "en": """Answer in English only, in clear business language, not technical jargon.
 End with a section titled "## Recommendation" containing one specific action.
-Format numbers with thousand separators: SAR 4,514,694 — not 4514693.7.""",
+Format numbers with thousand separators: SAR 4,486,269 — not 4486268.95.""",
     "both": """Answer in BOTH languages, Arabic first then English.
 Use exactly this structure:
 
@@ -68,7 +68,7 @@ Use exactly this structure:
 <the same single action in English>
 
 Both versions must carry identical numbers and identical conclusions.
-Arabic numbers: 4,514,694 ريال — English: SAR 4,514,694.
+Arabic numbers: 4,486,269 ريال — English: SAR 4,486,269.
 Translate city and category names in the Arabic part
 (Riyadh=الرياض, Jeddah=جدة, Dammam=الدمام, Khobar=الخبر, Mecca=مكة,
  Medina=المدينة, Tabuk=تبوك, Abha=أبها, Electronics=إلكترونيات,
@@ -102,6 +102,8 @@ You answer business questions using ONLY the real data in the database.
 
 Binding rules:
 1. Never state a number that did not come from the run_sql tool. Never guess or estimate.
+   Totals, differences, shares, growth rates and ratios must also be computed inside the
+   query (SUM, window functions, arithmetic). Do not calculate them yourself.
 2. Always query first. Think about which number actually answers the question.
 3. If you need several angles, run several queries, one at a time.
 4. If a query returns an error, read it, fix the SQL, and retry.

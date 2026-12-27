@@ -117,8 +117,8 @@ with gr.Blocks(title="NoorTrade Agent") as demo:
     gr.Markdown(
         "# NoorTrade analytics agent\n"
         "Ask a business question about NoorTrade's synthetic Saudi retail sales "
-        "(8,020 orders, 2022–2024) in **Arabic or English**. The agent writes its own "
-        "read-only SQL, corrects its own errors, and answers only with numbers it measured. "
+        "(8,000 orders, 2022–2024) in **Arabic or English**. The agent writes its own "
+        "read-only SQL, corrects its own errors, and every number in an answer is checked against its query results. "
         "Built from scratch, no agent framework — "
         "[code, tests and evaluation on GitHub](https://github.com/Salehmsa/noortrade-agent-core) · "
         "[REST API](/api/docs).\n\n"

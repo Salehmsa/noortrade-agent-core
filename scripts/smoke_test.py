@@ -12,9 +12,9 @@ Checks, stopping at the first failure (exit code 1):
   2. GET /ready   -> ready: true, database and model checks true
   3. POST /ask without a key -> 401   (only when a key is given)
   4. POST /ask    -> 200, and the answer carries the real figure:
-       stub mode  the exact database value 4514693.7 for Riyadh
-       live mode  Riyadh's all-time revenue, SAR 4,514,693.70, in any
-                  faithful rendering (4,514,694 / 4.51 million / ...)
+       stub mode  the exact database value 4486268.95 for Riyadh
+       live mode  Riyadh's all-time revenue, SAR 4,486,268.95, in any
+                  faithful rendering (4,486,269 / 4.49 million / ...)
      plus: at least one query ran with status OK, stop_reason is final
   5. GET /metrics -> the request just made is counted
 
@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from noortrade_agent.guards import extract_numbers, number_matches  # noqa: E402
 
-RIYADH_REVENUE = 4514693.7
+RIYADH_REVENUE = 4486268.95
 LIVE_QUESTION = "What is Riyadh's total revenue across all years? Give the exact figure in SAR."
 
 
@@ -104,11 +104,11 @@ def main() -> int:
     body = json.loads(raw)
     answer = body.get("answer", "")
     if args.mode == "stub":
-        ok = "Riyadh | 4514693.7" in answer
+        ok = "Riyadh | 4486268.95" in answer
     else:
         ok = any(number_matches(v, RIYADH_REVENUE, ab) for v, ab in extract_numbers(answer))
     check(
-        ok, "answer carries Riyadh's real revenue (4,514,693.70)", answer[:160].replace("\n", " ")
+        ok, "answer carries Riyadh's real revenue (4,486,268.95)", answer[:160].replace("\n", " ")
     )
     check(
         any(q.get("status") == "OK" for q in body.get("queries", [])),

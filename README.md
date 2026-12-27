@@ -10,8 +10,8 @@
 
 A tool-using AI agent, **built from scratch with no agent framework**, that answers
 business questions about Saudi retail sales in Arabic or English. It writes its own
-SQL, reads its own errors, corrects itself, and does not state a number it did not
-measure. It is evaluated in CI, served by FastAPI in Docker, and deployed live with a
+SQL, reads its own errors, corrects itself, and checks every number it states against
+its query results. It is evaluated in CI, served by FastAPI in Docker, and deployed live with a
 spend cap, an audit log and tested prompt-injection defences.
 
 ## At a glance
@@ -19,10 +19,10 @@ spend cap, an audit log and tested prompt-injection defences.
 | | |
 |---|---|
 | **Agent** | Hand-written loop (`noortrade_agent/agent.py`): one `run_sql` tool, 8-turn cap, per-question cost cap, Arabic / English / both |
-| **Data** | Synthetic Saudi retail: 8,020 orders · 2,000 customers · 34 products · 400 returns · 2022–2024, versioned as CSV + SHA-256 manifest; no personal data |
+| **Data** | Synthetic Saudi retail: 8,000 orders · 2,000 customers · 34 products · 400 returns · 2022–2024, versioned as CSV + SHA-256 manifest; no personal data |
 | **SQL safety** | 6 layers: 3 text checks + read-only connection + SQLite authorizer allow-list + 2 s query time limit |
 | **Evaluation** | 22 golden cases (16 numeric, 2 unanswerable, 4 security), scored by rules; live run in CI with a $0.50 cap and a pass gate |
-| **Tests** | 98 offline tests (no API key): loop, SQL layers, prompt injection, budget, audit chain, API, eval set, data version |
+| **Tests** | 100 offline tests (no API key): loop, SQL layers, prompt injection, budget, audit chain, API, eval set, data version |
 | **Serving** | FastAPI `/ask` with API key + rate limit, Gradio demo, Docker (non-root, read-only DB), Prometheus metrics and alerts |
 | **Live controls** | Daily budget + per-question cap, hash-chained audit log, system-prompt canary, grounding check on every number |
 
@@ -45,7 +45,7 @@ cd noortrade-agent-core
 python -m venv .venv && .venv\Scripts\activate          # Windows (Python 3.12)
 pip install -r requirements-dev.txt
 python scripts/build_db.py --check                      # verify data version, build SQLite
-pytest                                                  # 98 tests, no API key needed
+pytest                                                  # 100 tests, no API key needed
 
 copy .env.example .env                                  # then put your key in .env
 python -m noortrade_agent "ما أعلى ثلاث مدن من حيث الربح في 2024؟"
@@ -70,9 +70,9 @@ description** (report gross *and* net profit, and profit erosion), not a bigger 
 
 | City | Gross (SAR) | Net (SAR) | Erosion |
 |---|---:|---:|---:|
-| Riyadh | 626,047.69 | 548,715.54 | 12.35% |
+| Riyadh | 621,939.00 | 544,606.85 | 12.43% |
 | Jeddah | 411,502.11 | 337,244.66 | **18.05%** |
-| Dammam | 194,853.08 | 165,875.38 | 14.87% |
+| Dammam | 194,004.62 | 165,026.92 | 14.94% |
 
 These figures are reproduced from the versioned data by a test on every push
 (`tests/test_eval_and_data.py`). Full story: [docs/case-study.md](docs/case-study.md).

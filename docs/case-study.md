@@ -31,9 +31,9 @@ Second run, same question, same model **[reproduced figures]**:
 
 | City | Gross (SAR) | Net (SAR) | Erosion |
 |---|---:|---:|---:|
-| Riyadh | 626,047.69 | 548,715.54 | 12.35% |
+| Riyadh | 621,939.00 | 544,606.85 | 12.43% |
 | Jeddah | 411,502.11 | 337,244.66 | 18.05% |
-| Dammam | 194,853.08 | 165,875.38 | 14.87% |
+| Dammam | 194,004.62 | 165,026.92 | 14.94% |
 
 The agent surfaced Jeddah's return problem unprompted. Cost of the upgrade: 865 extra
 input tokens, 583 output tokens, 3 seconds **[recorded]**. Model: `claude-sonnet-5`
@@ -52,6 +52,14 @@ strips every text column. The versioned CSVs are the cleaned export, a test asse
 that no text value in them has surrounding whitespace, and the strip in
 `scripts/build_db.py` stays as a guard.
 
+## Data quality: repeated order rows
+
+The raw export holds 8,020 order rows but only 8,000 orders: 20 rows repeat another row
+exactly. The live eval exposed it. The agent counted distinct orders (2,147 in 2022)
+while the expected answer counted rows (2,154). The agent was right. The build now keeps
+one copy of each row, which lowers all-time revenue from SAR 12,834,822 to
+SAR 12,793,767 **[reproduced]**.
+
 ## Typical run
 
 2 turns · 1 query · ~6,400 input / ~1,100 output tokens · ~12 s **[recorded, claude-sonnet-5]**.
@@ -60,7 +68,7 @@ audit log and `/metrics`.
 
 ## Data facts **[reproduced]**
 
-8,020 orders · 2,000 customers · 34 products · 400 returns · 8 cities · 3 channels
+8,000 orders · 2,000 customers · 34 products · 400 returns · 8 cities · 3 channels
 (App, Online, Store) · 5 categories · 2022-01-01 to 2024-12-31. 100 customers have no
 age; 240 orders have no payment method. Customer names and e-mails were removed from the
 export (data minimisation).
