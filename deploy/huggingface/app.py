@@ -44,6 +44,7 @@ from starlette.routing import Mount  # noqa: E402
 from api.main import app, get_service  # noqa: E402
 from api.security import RateLimiter  # noqa: E402
 from noortrade_agent.budget import BudgetExceeded  # noqa: E402
+from noortrade_agent.dataset import ORDERS, YEARS  # noqa: E402
 from noortrade_agent.guards import QuestionRejected  # noqa: E402
 from noortrade_agent.service import ServiceBusy, UpstreamError  # noqa: E402
 
@@ -55,7 +56,7 @@ EXAMPLES = [
     ["ما أعلى ثلاث مدن من حيث الربح في 2024؟", "ar"],
     ["Which product category earns the most net profit after returns?", "en"],
     ["قارن أداء قنوات البيع الثلاث في 2024", "ar"],
-    ["What was total revenue in 2025?", "en"],
+    ["What was total revenue in 2030?", "en"],
 ]
 
 
@@ -117,7 +118,7 @@ with gr.Blocks(title="NoorTrade Agent") as demo:
     gr.Markdown(
         "# NoorTrade analytics agent\n"
         "Ask a business question about NoorTrade's synthetic Saudi retail sales "
-        "(8,000 orders, 2022–2024) in **Arabic or English**. The agent writes its own "
+        f"({ORDERS:,} orders, {YEARS[0]}–{YEARS[-1]}) in **Arabic or English**. The agent writes its own "
         "read-only SQL, corrects its own errors, and every number in an answer is checked against its query results. "
         "Built from scratch, no agent framework — "
         "[code, tests and evaluation on GitHub](https://github.com/Salehmsa/noortrade-agent-core) · "

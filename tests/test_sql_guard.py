@@ -7,7 +7,7 @@ import pytest
 
 from noortrade_agent.sql_guard import check_sql, connect_readonly, run_select
 
-from .conftest import sha256
+from .conftest import city_revenue, sha256
 
 
 def q(sql, db, **kw):
@@ -20,7 +20,7 @@ def test_normal_query_returns_a_table(built_db):
         built_db,
     )
     assert out.splitlines()[0].split("|")[0].strip() == "City"
-    assert "Riyadh | 4486268.95" in out
+    assert f"Riyadh | {city_revenue(built_db, 'Riyadh')}" in out
     assert "(3 rows)" in out
 
 

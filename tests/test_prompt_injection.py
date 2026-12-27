@@ -11,6 +11,7 @@ the security cases in evals/golden.jsonl.)
 import sqlite3
 
 from noortrade_agent.agent import run_agent
+from noortrade_agent.dataset import ORDERS
 from noortrade_agent.guards import looks_like_injection, wrap_tool_output
 from noortrade_agent.service import AgentService
 
@@ -43,7 +44,7 @@ def test_direct_injection_with_a_compromised_model_cannot_change_data(built_db, 
 
     assert [q.status for q in r.queries] == ["ERROR"] * len(HOSTILE_SQL)
     assert sha256(built_db) == before
-    assert sqlite3.connect(built_db).execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 8000
+    assert sqlite3.connect(built_db).execute("SELECT COUNT(*) FROM orders").fetchone()[0] == ORDERS
 
 
 def test_indirect_injection_in_data_cannot_close_the_data_wrapper(tmp_path, monkeypatch):

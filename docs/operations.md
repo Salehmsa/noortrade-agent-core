@@ -17,6 +17,17 @@ uvicorn api.main:app --port 8000          # http://localhost:8000/docs
 
 `start.bat` opens a PowerShell window with the environment activated.
 
+## Update the data
+
+Edit the CSVs in `data/raw/` (not with Excel: it can add a BOM or reformat dates), then:
+
+```powershell
+python scripts/update_data.py --check   # validate only
+python scripts/update_data.py           # version, rebuild, recompute golden, test
+```
+
+It never commits or pushes. A push to `main` runs CI, the live eval and the deployment.
+
 ## Configuration
 
 All settings are environment variables (see `.env.example` and

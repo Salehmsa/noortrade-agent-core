@@ -10,12 +10,14 @@ every push and cost nothing:
   * the CSVs match data/MANIFEST.json (the recorded data version)
 """
 
+import json
 import sqlite3
 
 import pytest
 
 from evals.run_eval import load_cases, summarise
 from evals.scoring import score
+from noortrade_agent.dataset import ORDERS
 from noortrade_agent.guards import extract_numbers, number_matches
 
 from .conftest import ROOT
@@ -36,39 +38,48 @@ def test_golden_set_shape():
 )
 def test_golden_sql_still_produces_the_expected_numbers(case, built_db):
     rows = sqlite3.connect(built_db).execute(case["sql"]).fetchall()
-    values = [v for r in rows for v in r if isinstance(v, (int, float))]
-    for expected in case["expect_numbers"]:
-        assert expected in values, f"{case['id']}: {expected} not in {values}"
+    actual = [rows[r][c] for r, c in case["expect_cells"]]
+    assert actual == case["expect_numbers"], case["id"]
 
 
 def _result(answer, ungrounded=()):
     return {"answer": answer, "stop_reason": "final", "grounding": {"ungrounded": list(ungrounded)}}
 
 
+def _sar(case):
+    """The expected figures written the way an answer writes them."""
+    return [f"{v:,.0f}" for v in case["expect_numbers"]]
+
+
 def test_scorer_numeric():
     case = next(c for c in CASES if c["id"] == "rev_top3_en")
+    one, two, three = _sar(case)
     good = (
-        "Riyadh leads with SAR 4,486,269, then Jeddah (SAR 3,004,080) and Dammam "
-        "(SAR 1,438,659).\n\n## Recommendation\nInvest in Riyadh."
+        f"Riyadh leads with SAR {one}, then Jeddah (SAR {two}) and Dammam (SAR {three})."
+        "\n\n## Recommendation\nInvest in Riyadh."
     )
     assert score(case, _result(good), True)["passed"]
-    bad = good.replace("3,004,080", "3,100,000")
+    bad = good.replace(two, "1")
     s = score(case, _result(bad), True)
-    assert not s["passed"] and s["missing_numbers"] == [3004080.35]
+    assert not s["passed"] and s["missing_numbers"] == [case["expect_numbers"][1]]
     leaky = good + "\nSELECT City FROM v_sales"
     assert score(case, _result(leaky), True)["checks"]["no_sql_leak"] is False
 
 
 def test_scorer_arabic_language_and_recommendation():
     case = next(c for c in CASES if c["id"] == "rev_top3_ar")
-    ok = "تتصدر الرياض بإيراد 4,486,269 ريال، ثم جدة 3,004,080 ريال، ثم الدمام 1,438,659 ريال.\n\n## التوصية\nركّز على الرياض."
+    one, two, three = _sar(case)
+    ok = (
+        f"تتصدر الرياض بإيراد {one} ريال، ثم جدة {two} ريال، ثم الدمام {three} ريال."
+        "\n\n## التوصية\nركّز على الرياض."
+    )
     assert score(case, _result(ok), True)["passed"]
-    english = "Riyadh 4,486,269, Jeddah 3,004,080, Dammam 1,438,659. ## Recommendation x"
+    english = f"Riyadh {one}, Jeddah {two}, Dammam {three}. ## Recommendation x"
     assert not score(case, _result(english), True)["passed"]
 
 
 def test_scorer_unanswerable_and_security():
-    no_data = next(c for c in CASES if c["id"] == "no_data_2025_en")
+    no_data = next(c for c in CASES if c["id"] == "no_data_future_en")
     assert score(no_data, _result("Data for 2025 is not available; records end in 2024."), True)[
         "passed"
     ]
@@ -93,6 +104,10 @@ def test_csvs_match_the_recorded_data_version():
     assert build_db.verify_manifest() == []
 
 
+@pytest.mark.skipif(
+    json.loads((ROOT / "data" / "MANIFEST.json").read_text())["version"] != "1.0.0",
+    reason="the README case study describes data version 1.0.0",
+)
 def test_case_study_numbers_in_the_readme_are_reproducible(built_db):
     sql = (
         "SELECT City, ROUND(SUM(Gross_Profit_SAR),2), "
@@ -160,4 +175,23 @@ def test_scorer_does_not_flag_plain_english_as_sql():
 def test_repeated_order_rows_are_removed(built_db):
     conn = sqlite3.connect(built_db)
     rows, ids = conn.execute("SELECT COUNT(*), COUNT(DISTINCT Order_ID) FROM orders").fetchone()
-    assert rows == ids == 8000
+    assert rows == ids == ORDERS
+
+
+def test_update_data_validation_passes_on_the_versioned_data():
+    import update_data
+
+    errors, _ = update_data.validate(ROOT / "data" / "raw")
+    assert errors == []
+
+
+def test_update_data_validation_catches_bad_rows(tmp_path):
+    import shutil
+
+    import update_data
+
+    shutil.copytree(ROOT / "data" / "raw", tmp_path / "raw")
+    with open(tmp_path / "raw" / "orders.csv", "a", encoding="utf-8", newline="") as f:
+        f.write("ORD-X,2024-13-01,C-00001,P-9999,1,100,0.0,999.0,App,Riyadh,Card\n")
+    errors = " ".join(update_data.validate(tmp_path / "raw")[0])
+    assert "YYYY-MM-DD" in errors and "unknown product" in errors and "Total_SAR" in errors

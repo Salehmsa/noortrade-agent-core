@@ -6,6 +6,7 @@ import pytest
 
 from noortrade_agent.audit import AuditLog, verify
 from noortrade_agent.budget import BudgetExceeded, DailyBudget
+from noortrade_agent.dataset import ORDERS
 from noortrade_agent.guards import QuestionRejected
 from noortrade_agent.service import AgentService, UpstreamError
 
@@ -67,7 +68,7 @@ def test_service_records_every_outcome_and_never_the_raw_client(monkeypatch):
             resp("tool_use", tool("SELECT COUNT(*) AS n FROM orders"), inp=1000, out=100),
             resp(
                 "end_turn",
-                text("There were 8,000 orders.\n\n## Recommendation\nKeep going."),
+                text(f"There were {ORDERS:,} orders.\n\n## Recommendation\nKeep going."),
                 inp=1200,
                 out=80,
             ),
@@ -75,7 +76,7 @@ def test_service_records_every_outcome_and_never_the_raw_client(monkeypatch):
     )
     s = AgentService(client=client)
     out = s.ask("How many orders?", "en", client_id="ip:10.0.0.7")
-    assert out["answer"].startswith("There were 8,000 orders")
+    assert out["answer"].startswith(f"There were {ORDERS:,} orders")
     assert out["grounding"]["ungrounded"] == []
 
     with pytest.raises(QuestionRejected):

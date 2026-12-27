@@ -9,7 +9,7 @@ import api.main as main
 from api.security import rate_limiter
 from noortrade_agent.service import AgentService
 
-from .conftest import FakeClient, resp, text, tool
+from .conftest import FakeClient, city_revenue, resp, text, tool
 
 
 @pytest.fixture
@@ -34,18 +34,18 @@ def test_ready_is_503_without_a_model_key(client, monkeypatch):
     assert r.json()["checks"]["model_configured"] is False
 
 
-def test_ask_end_to_end_returns_real_numbers(client):
+def test_ask_end_to_end_returns_real_numbers(client, built_db):
     r = client.post("/ask", json={"question": "Top cities by revenue?", "lang": "en"})
     assert r.status_code == 200
     body = r.json()
-    assert "Riyadh | 4486268.95" in body["answer"]
-    assert "Jeddah | 3004080.35" in body["answer"]
+    assert f"Riyadh | {city_revenue(built_db, 'Riyadh')}" in body["answer"]
+    assert f"Jeddah | {city_revenue(built_db, 'Jeddah')}" in body["answer"]
     assert body["queries"][0]["status"] == "OK"
     assert body["stop_reason"] == "final"
     assert body["grounding"]["ungrounded"] == []
 
 
-def test_api_key_required_when_configured(client, monkeypatch):
+def test_api_key_required_when_configured(client, monkeypatch, built_db):
     monkeypatch.setenv("API_KEYS", "k1,k2")
     assert client.post("/ask", json={"question": "q"}).status_code == 401
     assert (
@@ -53,7 +53,7 @@ def test_api_key_required_when_configured(client, monkeypatch):
         == 401
     )
     r = client.post("/ask", json={"question": "q"}, headers={"X-API-Key": "k2"})
-    assert r.status_code == 200 and "4486268.95" in r.json()["answer"]
+    assert r.status_code == 200 and str(city_revenue(built_db, "Riyadh")) in r.json()["answer"]
 
 
 def test_rate_limit(client, monkeypatch):

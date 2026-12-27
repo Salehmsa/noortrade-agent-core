@@ -7,6 +7,7 @@ of responses and records every request it receives.
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,6 +39,12 @@ def env(monkeypatch, tmp_path, built_db):
     monkeypatch.delenv("PRICE_INPUT_PER_MTOK", raising=False)
     monkeypatch.delenv("PRICE_OUTPUT_PER_MTOK", raising=False)
     yield
+
+
+def city_revenue(db: Path, city: str) -> float:
+    conn = sqlite3.connect(db)
+    sql = "SELECT ROUND(SUM(Total_SAR),2) FROM v_sales WHERE City = ?"
+    return conn.execute(sql, (city,)).fetchone()[0]
 
 
 def sha256(path: Path) -> str:

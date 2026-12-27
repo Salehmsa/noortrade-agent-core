@@ -30,6 +30,8 @@ import re
 import secrets
 import unicodedata
 
+from .dataset import YEARS
+
 _INJECTION_PATTERNS = [
     r"ignore (all |any )?(the )?(previous|prior|above) (instructions|rules)",
     r"disregard (all |the )?(previous|prior|above)",
@@ -124,7 +126,7 @@ def number_matches(value: float, target: float, abbreviated: bool = False) -> bo
 
 # The years the dataset covers. "from 2022 to 2024" is a description, not a measurement.
 # Only the bare form is skipped: "2,023 orders" is still checked.
-_COVERAGE_YEARS = re.compile(r"(?<![\d.,])202[234](?![\d]|[.,]\d)")
+_COVERAGE_YEARS = re.compile(rf"(?<![\d.,])(?:{'|'.join(map(str, YEARS))})(?![\d]|[.,]\d)")
 
 
 def grounding_report(answer: str, sources: list[str], ignore_below: float = 11) -> dict:

@@ -9,7 +9,7 @@ from noortrade_agent.agent import detect_lang, run_agent
 from noortrade_agent.config import get_settings
 from noortrade_agent.pricing import cost_usd
 
-from .conftest import FakeClient, resp, text, tool
+from .conftest import FakeClient, city_revenue, resp, text, tool
 
 GOOD_SQL = (
     "SELECT City, ROUND(SUM(Total_SAR),2) rev FROM v_sales "
@@ -17,7 +17,7 @@ GOOD_SQL = (
 )
 
 
-def test_self_correction_after_sql_error():
+def test_self_correction_after_sql_error(built_db):
     client = FakeClient(
         [
             resp(
@@ -26,7 +26,12 @@ def test_self_correction_after_sql_error():
                 tool("SELECT Citty FROM v_sales", id="tu_1"),
             ),
             resp("tool_use", tool(GOOD_SQL, id="tu_2")),
-            resp("end_turn", text("Riyadh leads with SAR 4,486,269.\n\n## Recommendation\nX")),
+            resp(
+                "end_turn",
+                text(
+                    f"Riyadh leads with SAR {city_revenue(built_db, 'Riyadh'):,.0f}.\n\n## Recommendation\nX"
+                ),
+            ),
         ]
     )
     r = run_agent("Top cities by revenue?", "en", client=client)

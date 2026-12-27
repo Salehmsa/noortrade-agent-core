@@ -18,5 +18,10 @@
       "sha256": "615a477ffe176e66cea8d5573b74400f8fd81189d2bc80608396cf719a8b5f10",
       "rows": 400
     }
+  },
+  "coverage": {
+    "first_order": "2022-01-01",
+    "last_order": "2024-12-31",
+    "orders": 8000
   }
 }

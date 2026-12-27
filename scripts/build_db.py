@@ -137,10 +137,17 @@ def write_manifest() -> None:
         with open(path, encoding="utf-8") as f:
             rows = sum(1 for _ in f) - 1
         files[path.relative_to(ROOT).as_posix()] = {"sha256": sha256(path), "rows": rows}
-    MANIFEST.write_text(
-        json.dumps({"dataset": "noortrade", "version": "1.0.0", "files": files}, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    previous = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
+    version = previous.get("version", "1.0.0")
+    if previous.get("files") not in (None, files):
+        major, minor, patch = version.split(".")
+        version = f"{major}.{minor}.{int(patch) + 1}"
+    with open(RAW_DIR / "orders.csv", encoding="utf-8", newline="") as f:
+        orders = list(dict.fromkeys(tuple(r.values()) for r in csv.DictReader(f)))
+    dates = [r[1].strip() for r in orders]
+    coverage = {"first_order": min(dates), "last_order": max(dates), "orders": len(orders)}
+    manifest = {"dataset": "noortrade", "version": version, "files": files, "coverage": coverage}
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {MANIFEST.relative_to(ROOT)}")
 
 

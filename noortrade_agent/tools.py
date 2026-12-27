@@ -18,6 +18,7 @@ cannot see the data, only this. Rules 10 and 11 are the case-study fix
 from __future__ import annotations
 
 from .config import get_settings
+from .dataset import FIRST_DATE, LAST_DATE, ORDERS
 from .sql_guard import run_select
 
 SCHEMA_DESCRIPTION = """
@@ -46,7 +47,7 @@ SCHEMA_DESCRIPTION = """
   Return_Reason     TEXT     سبب الإرجاع، NULL إذا لم يُرجع
 
 ═══ الجداول الأساسية ═══
-orders     (8000) : Order_ID, Order_Date, Customer_ID, Product_ID, Quantity,
+orders     (__ORDERS__) : Order_ID, Order_Date, Customer_ID, Product_ID, Quantity,
                     Unit_Price, Discount_Pct, Total_SAR, Channel, City, Payment_Method
 customers  (2000) : Customer_ID, Gender, Age, City, Signup_Date
                     (لا أسماء ولا بريد إلكتروني — البيانات الشخصية غير موجودة في القاعدة)
@@ -57,7 +58,7 @@ returns     (400) : Return_ID, Order_ID, Return_Date, Reason, Refund_Amount
 1. الإيراد = SUM(Total_SAR) وليس Unit_Price * Quantity (يتجاهل الخصم).
 2. الربح = SUM(Gross_Profit_SAR) — محسوب مسبقاً، لا تعد حسابه.
 3. التواريخ نصية: استخدم substr(Order_Date,1,4) للسنة، substr(Order_Date,1,7) للشهر.
-4. نطاق البيانات: 2022-01-01 إلى 2024-12-31 فقط. لا توجد بيانات 2025 أو بعدها.
+4. نطاق البيانات: __FIRST__ إلى __LAST__ فقط. لا توجد بيانات قبل هذا النطاق أو بعده.
 5. معدل الإرجاع = 100.0 * SUM(Is_Returned) / COUNT(*).
 6. صافي الإيراد = SUM(Total_SAR) - SUM(COALESCE(Refund_Amount, 0)).
 7. اربط العميل عبر Customer_ID مع جدول customers لبيانات العمر والجنس.
@@ -74,6 +75,11 @@ returns     (400) : Return_ID, Order_ID, Return_Date, Reason, Refund_Amount
       100.0 * SUM(COALESCE(Refund_Amount,0)) / SUM(Gross_Profit_SAR)
     أضفه عند مقارنة أداء المدن أو الفئات أو القنوات — الفروق بينها ذات دلالة.
 """
+SCHEMA_DESCRIPTION = (
+    SCHEMA_DESCRIPTION.replace("__ORDERS__", str(ORDERS))
+    .replace("__FIRST__", FIRST_DATE)
+    .replace("__LAST__", LAST_DATE)
+)
 
 
 TOOLS = [
